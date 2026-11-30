@@ -1,47 +1,79 @@
-/*AltaUsuarios*/ 
 import React, { useState } from 'react';
-import {View,SafeAreaView,Text,TextInput,Pressable,StyleSheet,} from 'react-native';
+
+import {
+    View,
+    SafeAreaView,
+    Text,
+    TextInput,
+    Pressable,
+    StyleSheet,
+    Alert
+} from 'react-native';
+
+import { router } from 'expo-router';
+import { agregarUsuario } from '../services/usuariosService';
 
 export default function AltaUsuariosScreen() {
-  const [nombre, setNombre] = useState('');
-  const [edad, setEdad] = useState('');
 
-  return (
-    <SafeAreaView style={styles.container}>
+    const [nombre, setNombre] = useState('');
+    const [edad, setEdad] = useState('');
 
-      <View style={styles.card}>
+    // REGISTRAR USUARIO
+    const registrarUsuario = async () => {
+        try {
+            await agregarUsuario(nombre, edad);
 
-        <Text style={styles.titulo}>
-          Registro de Usuarios
-        </Text>
+            Alert.alert(
+                'Éxito',
+                'Usuario registrado correctamente'
+            );
 
-        <TextInput
-          style={styles.input}
-          placeholder="Nombre del usuario"
-          value={nombre}
-          onChangeText={setNombre}
-        />
+            setNombre('');
+            setEdad('');
 
-        <TextInput
-          style={styles.input}
-          placeholder="Edad del usuario"
-          keyboardType="numeric"
-          value={edad}
-          onChangeText={setEdad}
-        />
+            router.push('/(tabs)/consulta');
 
-        <Pressable style={styles.boton}>
-          <Text style={styles.textoBoton}>
-            Agregar Usuario
-          </Text>
-        </Pressable>
+        } catch (error) {
+            Alert.alert('Error', error.message);
+        }
+    };
 
-      </View>
+    return (
+        <SafeAreaView style={styles.container}>
+            <View style={styles.card}>
 
-    </SafeAreaView>
-  );
+                <Text style={styles.titulo}>
+                    Registro de Usuarios
+                </Text>
+
+                <TextInput
+                    style={styles.input}
+                    placeholder="Nombre del usuario"
+                    value={nombre}
+                    onChangeText={setNombre}
+                />
+
+                <TextInput
+                    style={styles.input}
+                    placeholder="Edad del usuario"
+                    keyboardType="numeric"
+                    value={edad}
+                    onChangeText={setEdad}
+                />
+
+                <Pressable
+                    style={styles.boton}
+                    onPress={registrarUsuario}
+                >
+                    <Text style={styles.textoBoton}>
+                        Agregar Usuario
+                    </Text>
+                </Pressable>
+
+            </View>
+        </SafeAreaView>
+    );
 }
-
 const styles = StyleSheet.create({
 
   container: {

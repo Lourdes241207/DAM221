@@ -1,62 +1,111 @@
-/*Actualizar Usuarios*/
 import React, { useState } from 'react';
-import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,} from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+
+import {
+    SafeAreaView,
+    View,
+    Text,
+    TextInput,
+    Pressable,
+    StyleSheet,
+    Alert
+} from 'react-native';
+
+import { useLocalSearchParams, router } from 'expo-router';
+
+import {
+    actualizarUsuario as actualizarUsuarioService
+} from '../services/usuariosService';
 
 export default function ActualizarUsuarioScreen() {
-  const params=useLocalSearchParams();
 
-  const[nombre,setNombre]=useState(params.nombre);
-  const[edad,setEdad]=useState(params.edad);
+    const params = useLocalSearchParams();
 
-  const actualizarUsuario=()=>{}
+    const [nombre, setNombre] = useState(
+        String(params.nombre ?? '')
+    );
 
+    const [edad, setEdad] = useState(
+        String(params.edad ?? '')
+    );
 
-  return (
-    <SafeAreaView style={styles.container}>
+    // ACTUALIZAR USUARIO
+    const guardarCambios = async () => {
 
-      <Text style={styles.titulo}>
-        Actualizar Usuario
-      </Text>
+        try {
 
-      <View style={styles.card}>
+            await actualizarUsuarioService(
+                params.id,
+                nombre,
+                edad
+            );
 
-        <Text style={styles.label}>
-          Nombre
-        </Text>
+            Alert.alert(
+                'Éxito',
+                'Usuario actualizado correctamente'
+            );
 
-        <TextInput
-          style={styles.input}
-          value={nombre}
-          onChangeText={setNombre}
-          placeholder="Nombre"
-        />
+            router.replace({
+                pathname: '/detalle',
+                params: {
+                    id: String(params.id),
+                    nombre: nombre.trim(),
+                    edad: String(edad)
+                }
+            });
 
-        <Text style={styles.label}>
-          Edad
-        </Text>
+        } catch (error) {
 
-        <TextInput
-          style={styles.input}
-          value={edad}
-          onChangeText={setEdad}
-          placeholder="Edad"
-          keyboardType="numeric"
-        />
+            Alert.alert('Error', error.message);
 
-        <Pressable
-          style={styles.boton}
-          onPress={actualizarUsuario}
-        >
-          <Text style={styles.textoBoton}>
-            Guardar cambios
-          </Text>
-        </Pressable>
+        }
+    };
 
-      </View>
+    return (
 
-    </SafeAreaView>
-  );
+        <SafeAreaView style={styles.container}>
+
+            <Text style={styles.titulo}>
+                Actualizar Usuario
+            </Text>
+
+            <View style={styles.card}>
+
+                <Text style={styles.label}>
+                    Nombre
+                </Text>
+
+                <TextInput
+                    style={styles.input}
+                    value={nombre}
+                    onChangeText={setNombre}
+                    placeholder="Nombre"
+                />
+
+                <Text style={styles.label}>
+                    Edad
+                </Text>
+
+                <TextInput
+                    style={styles.input}
+                    value={edad}
+                    onChangeText={setEdad}
+                    placeholder="Edad"
+                    keyboardType="numeric"
+                />
+
+                <Pressable
+                    style={styles.boton}
+                    onPress={guardarCambios}
+                >
+                    <Text style={styles.textoBoton}>
+                        Guardar cambios
+                    </Text>
+                </Pressable>
+
+            </View>
+
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({

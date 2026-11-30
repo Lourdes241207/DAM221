@@ -1,150 +1,170 @@
-/*DetalleUsuario*/
 import React, { useState } from 'react';
-import { SafeAreaView,View,Text,StyleSheet,Pressable,Modal,} from 'react-native';
+
+import {
+    SafeAreaView,
+    View,
+    Text,
+    StyleSheet,
+    Pressable,
+    Modal,
+    Alert
+} from 'react-native';
+
 import { useLocalSearchParams, router } from 'expo-router';
 
+import { eliminarUsuario } from '../services/usuariosService';
+
 export default function DetalleUsuarioScreen() {
-    const {id, nombre,edad}=useLocalSearchParams();
 
-    const actualizarUsuario=()=>{router.push({pathname:'actualizar', params:{id:id,nombre:nombre,edad:edad}})};
+    const { id, nombre, edad } = useLocalSearchParams();
 
+    const [modalVisible, setModalVisible] = useState(false);
 
+    // IR A ACTUALIZAR
+    const actualizar = () => {
 
+        router.push({
+            pathname: '/actualizar',
+            params: {
+                id: String(id),
+                nombre: String(nombre),
+                edad: String(edad)
+            }
+        });
 
+    };
 
-   // Estado para mostrar u ocultar el modal
-  const [modalVisible, setModalVisible] = useState(false);
+    // CONFIRMAR ELIMINACIÓN
+    const confirmarEliminacion = async () => {
 
+        try {
 
-  // Confirmar la eliminación
-  const confirmarEliminacion = () => {
-    console.log('Eliminar usuario:', id);
-    setModalVisible(false);
-  };
+            await eliminarUsuario(id);
 
+            setModalVisible(false);
 
-  return (
-    <SafeAreaView style={styles.container}>
+            Alert.alert(
+                'Éxito',
+                'Usuario eliminado correctamente'
+            );
 
-      <Text style={styles.titulo}>
-        Detalles del Usuario
-      </Text>
+            router.replace('/(tabs)/consulta');
 
+        } catch (error) {
 
-      {/* TARJETA */}
-      <View style={styles.card}>
+            setModalVisible(false);
 
-        <Text style={styles.label}>
-          Nombre
-        </Text>
+            Alert.alert('Error', error.message);
 
-        <Text style={styles.valor}>
-          {nombre}
-        </Text>
+        }
+    };
 
+    return (
 
-        <View style={styles.linea} />
+        <SafeAreaView style={styles.container}>
 
-
-        <Text style={styles.label}>
-          Edad
-        </Text>
-
-        <Text style={styles.valor}>
-          {edad} años
-        </Text>
-
-
-        <View style={styles.linea} />
-
-        {/* BOTONES */}
-        <View style={styles.contenedorBotones}>
-
-          {/* BOTÓN ACTUALIZAR */}
-          <Pressable
-            style={styles.botonActualizar}
-            onPress={actualizarUsuario}
-          >
-            <Text style={styles.textoBotonActualizar}>
-              Actualizar
-            </Text>
-          </Pressable>
-
-
-          {/* BOTÓN ELIMINAR */}
-          <Pressable
-            style={styles.botonEliminar}
-            onPress={() => setModalVisible(true)}
-          >
-            <Text style={styles.textoBotonEliminar}>
-              Eliminar
-            </Text>
-          </Pressable>
-
-        </View>
-
-      </View>
-
-
-      {/* MODAL DE CONFIRMACIÓN */}
-      <Modal
-        visible={modalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
-      >
-
-        {/* FONDO OSCURO */}
-        <View style={styles.modalFondo}>
-
-          {/* CONTENIDO DEL MODAL */}
-          <View style={styles.modalContenido}>
-
-            <Text style={styles.modalTitulo}>
-              Confirmar eliminación
+            <Text style={styles.titulo}>
+                Detalles del Usuario
             </Text>
 
-            <Text style={styles.modalTexto}>
-              ¿Estás seguro de que deseas eliminar al usuario {nombre}?
-            </Text>
+            <View style={styles.card}>
 
-
-            {/* BOTONES DEL MODAL */}
-            <View style={styles.modalBotones}>
-
-              {/* CANCELAR */}
-              <Pressable
-                style={styles.botonCancelar}
-                onPress={() => setModalVisible(false)}
-              >
-                <Text style={styles.textoCancelar}>
-                  Cancelar
+                <Text style={styles.label}>
+                    Nombre
                 </Text>
-              </Pressable>
 
-
-              {/* CONFIRMAR ELIMINACIÓN */}
-              <Pressable
-                style={styles.botonConfirmar}
-                onPress={confirmarEliminacion}
-              >
-                <Text style={styles.textoConfirmar}>
-                  Sí, eliminar
+                <Text style={styles.valor}>
+                    {nombre}
                 </Text>
-              </Pressable>
+
+                <View style={styles.linea} />
+
+                <Text style={styles.label}>
+                    Edad
+                </Text>
+
+                <Text style={styles.valor}>
+                    {edad} años
+                </Text>
+
+                <View style={styles.linea} />
+
+                <View style={styles.contenedorBotones}>
+
+                    <Pressable
+                        style={styles.botonActualizar}
+                        onPress={actualizar}
+                    >
+                        <Text style={styles.textoBotonActualizar}>
+                            Actualizar
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        style={styles.botonEliminar}
+                        onPress={() => setModalVisible(true)}
+                    >
+                        <Text style={styles.textoBotonEliminar}>
+                            Eliminar
+                        </Text>
+                    </Pressable>
+
+                </View>
 
             </View>
 
-          </View>
+            {/* MODAL DE CONFIRMACIÓN */}
+            <Modal
+                visible={modalVisible}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={() => setModalVisible(false)}
+            >
 
-        </View>
+                <View style={styles.modalFondo}>
 
-      </Modal>
+                    <View style={styles.modalContenido}>
 
-    </SafeAreaView>
-  );
+                        <Text style={styles.modalTitulo}>
+                            Confirmar eliminación
+                        </Text>
+
+                        <Text style={styles.modalTexto}>
+                            ¿Estás seguro de que deseas eliminar
+                            al usuario {nombre}?
+                        </Text>
+
+                        <View style={styles.modalBotones}>
+
+                            <Pressable
+                                style={styles.botonCancelar}
+                                onPress={() => setModalVisible(false)}
+                            >
+                                <Text style={styles.textoCancelar}>
+                                    Cancelar
+                                </Text>
+                            </Pressable>
+
+                            <Pressable
+                                style={styles.botonConfirmar}
+                                onPress={confirmarEliminacion}
+                            >
+                                <Text style={styles.textoConfirmar}>
+                                    Sí, eliminar
+                                </Text>
+                            </Pressable>
+
+                        </View>
+
+                    </View>
+
+                </View>
+
+            </Modal>
+
+        </SafeAreaView>
+    );
 }
-
 
 const styles = StyleSheet.create({
 

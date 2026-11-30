@@ -1,49 +1,106 @@
-/*ConsultaUsuarios */
-import React from 'react';
-import {SafeAreaView,View,Text,FlatList,StyleSheet, Pressable} from 'react-native';
-import {router} from 'expo-router'
+import React, { useState, useCallback } from 'react';
+
+import {
+    SafeAreaView,
+    View,
+    Text,
+    FlatList,
+    StyleSheet,
+    Pressable,
+    Alert
+} from 'react-native';
+
+import { router, useFocusEffect } from 'expo-router';
+
+import { obtenerUsuarios } from '../services/usuariosService';
 
 export default function ConsultaUsuariosScreen() {
 
-  const usuarios = [
-    { id: '1', nombre: 'Isay Guerra', edad: 22 },
-    { id: '2', nombre: 'Ana López', edad: 19 },
-    { id: '3', nombre: 'Carlos Gonzalez', edad: 25 },
-    { id: '4', nombre: 'Bjork Guerra', edad: 21 },
-    { id: '5', nombre: 'Luisa Martínez', edad: 28 },
-  ];
+    const [usuarios, setUsuarios] = useState([]);
 
-  const renderTarjeta = ({ item }) => (
+    // CARGAR USUARIOS DESDE SQLITE
+    useFocusEffect(
+        useCallback(() => {
 
-    <Pressable onPress={()=>router.push({pathname:'/detalle',params:{id:item.id,nombre:item.nombre,edad:item.edad}} )} > 
+            let activo = true;
 
-    <View style={styles.card}>
-      <Text style= {styles.nombre}> {item.nombre} </Text>
-      <View style= {styles.linea}> </View>
-      <Text style={styles.info}> Edad: {item.edad} años </Text>
-    </View>
-    </Pressable>
-  );
+            const cargarUsuarios = async () => {
+                try {
+                    const datos = await obtenerUsuarios();
 
-  return (
+                    if (activo) {
+                        setUsuarios(datos);
+                    }
 
-    <SafeAreaView style={styles.container}>
+                } catch (error) {
+                    Alert.alert('Error', error.message);
+                }
+            };
 
-      <Text style={styles.titulo}>
-        Lista de Usuarios
-      </Text>
+            cargarUsuarios();
 
-      <FlatList
-        data={usuarios}
-        keyExtractor={(item) => item.id}
-        renderItem={renderTarjeta}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
-      />
+            return () => {
+                activo = false;
+            };
 
-    </SafeAreaView>
-  );
-  
+        }, [])
+    );
+
+    // MOSTRAR CADA USUARIO
+    const renderTarjeta = ({ item }) => (
+
+        <Pressable
+            onPress={() => router.push({
+                pathname: '/detalle',
+                params: {
+                    id: String(item.id),
+                    nombre: item.nombre,
+                    edad: String(item.edad)
+                }
+            })}
+        >
+
+            <View style={styles.card}>
+
+                <Text style={styles.nombre}>
+                    {item.nombre}
+                </Text>
+
+                <View style={styles.linea} />
+
+                <Text style={styles.info}>
+                    Edad: {item.edad} años
+                </Text>
+
+            </View>
+
+        </Pressable>
+    );
+
+    return (
+
+        <SafeAreaView style={styles.container}>
+
+            <Text style={styles.titulo}>
+                Lista de Usuarios
+            </Text>
+
+            <FlatList
+                data={usuarios}
+                keyExtractor={(item) => String(item.id)}
+                renderItem={renderTarjeta}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 20 }}
+
+                ListEmptyComponent={
+                    <Text style={styles.vacio}>
+                        No hay usuarios registrados
+                    </Text>
+                }
+            />
+
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
